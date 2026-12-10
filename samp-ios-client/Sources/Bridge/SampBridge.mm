@@ -17,7 +17,7 @@
 - (instancetype)init {
     self = [super init];
     if (self) {
-        __weak typeof(self) weakSelf = self;
+        __weak SampBridge *weakSelf = self;
 
         _client.setStateCallback([weakSelf](samp::ConnectionState state, const std::string &reason) {
             NSString *nsReason = [NSString stringWithUTF8String:reason.c_str()] ?: @"";
