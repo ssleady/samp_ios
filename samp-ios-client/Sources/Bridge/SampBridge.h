@@ -31,7 +31,7 @@ typedef NS_ENUM(NSInteger, SampConnectionState) {
 @end
 
 @protocol SampBridgeDelegate <NSObject>
-- (void)sampDidChangeState:(SampConnectionState)state reason:(NSString *)reason;
+- (void)sampDidChangeState:(SampConnectionState)state reason:(NSString *)reason NS_SWIFT_NAME(sampDidChange(_:reason:));
 - (void)sampDidReceiveLog:(NSString *)line;
 - (void)sampDidReceiveChat:(NSString *)text rgba:(uint32_t)rgba;
 - (void)sampDidReceiveServerInfo:(SampServerInfoObjC *)info;
