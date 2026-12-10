@@ -8,9 +8,6 @@ on:
 jobs:
   build-ios:
     runs-on: macos-latest
-    defaults:
-      run:
-        working-directory: samp-ios-client
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -44,4 +41,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: SampIOSClient-ipa
-          path: samp-ios-client/SampIOSClient.ipa
+          path: SampIOSClient.ipa
