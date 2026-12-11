@@ -16,8 +16,11 @@
 #include <mutex>
 #include <thread>
 
-// Required by RakNet SocketLayer.cpp (RAKSAMP_CLIENT)
+// Required by RakNet SocketLayer.cpp & RakClient.cpp (RAKSAMP_CLIENT)
 int iPort = 7777;
+int ScrHook_OnSendPacket(RakNet::BitStream*) { return 1; }
+int ScrHook_OnSendRPC(int, RakNet::BitStream*) { return 1; }
+int ScrHook_OnReceiveRPC(int, const char*, unsigned int) { return 1; }
 
 namespace samp {
 
