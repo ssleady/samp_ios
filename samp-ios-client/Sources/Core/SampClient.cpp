@@ -203,13 +203,13 @@ void SampClient::sendChat(const std::string& text) {
         uint32_t len = static_cast<uint32_t>(text.size());
         bs.Write(len);
         bs.Write(text.data(), len);
-        impl_->rakClient->RPC(&RPC_ServerCommand, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false, UNASSIGNED_NETWORK_ID, nullptr);
+        impl_->rakClient->RPC(&::RPC_ServerCommand, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false, UNASSIGNED_NETWORK_ID, nullptr);
         emitLog("Command: " + text);
     } else {
         uint8_t len = static_cast<uint8_t>(std::min<size_t>(text.size(), 144));
         bs.Write(len);
         bs.Write(text.data(), len);
-        impl_->rakClient->RPC(&RPC_Chat, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false, UNASSIGNED_NETWORK_ID, nullptr);
+        impl_->rakClient->RPC(&::RPC_Chat, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false, UNASSIGNED_NETWORK_ID, nullptr);
         if (onChat_) {
             onChat_(ChatLine{0xFFFFFFFF, nickname_ + ": " + text});
         }
@@ -229,7 +229,7 @@ void SampClient::sendDialogResponse(int16_t dialogId, uint8_t button, int16_t li
     if (inputLen > 0) {
         bs.Write(inputText.data(), inputLen);
     }
-    impl_->rakClient->RPC(&RPC_DialogResponse, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false, UNASSIGNED_NETWORK_ID, nullptr);
+    impl_->rakClient->RPC(&::RPC_DialogResponse, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false, UNASSIGNED_NETWORK_ID, nullptr);
 }
 
 void SampClient::networkLoop(std::string host, uint16_t port, std::string nickname, std::string password) {
@@ -260,11 +260,11 @@ void SampClient::networkLoop(std::string host, uint16_t port, std::string nickna
         impl_->rakClient->SetPassword(password.c_str());
     }
 
-    impl_->rakClient->RegisterAsRemoteProcedureCall(&RPC_ClientMessage, Impl::onRpcClientMessage);
-    impl_->rakClient->RegisterAsRemoteProcedureCall(&RPC_Chat, Impl::onRpcChat);
-    impl_->rakClient->RegisterAsRemoteProcedureCall(&RPC_ShowDialog, Impl::onRpcShowDialog);
-    impl_->rakClient->RegisterAsRemoteProcedureCall(&RPC_InitGame, Impl::onRpcInitGame);
-    impl_->rakClient->RegisterAsRemoteProcedureCall(&RPC_ConnectionRejected, Impl::onRpcConnectionRejected);
+    impl_->rakClient->RegisterAsRemoteProcedureCall(&::RPC_ClientMessage, Impl::onRpcClientMessage);
+    impl_->rakClient->RegisterAsRemoteProcedureCall(&::RPC_Chat, Impl::onRpcChat);
+    impl_->rakClient->RegisterAsRemoteProcedureCall(&::RPC_ShowDialog, Impl::onRpcShowDialog);
+    impl_->rakClient->RegisterAsRemoteProcedureCall(&::RPC_InitGame, Impl::onRpcInitGame);
+    impl_->rakClient->RegisterAsRemoteProcedureCall(&::RPC_ConnectionRejected, Impl::onRpcConnectionRejected);
 
     emitLog("RakNet connecting to " + ip + ":" + std::to_string(port) + "...");
     if (!impl_->rakClient->Connect(ip.c_str(), port, 0, 0, 5)) {
@@ -337,7 +337,7 @@ void SampClient::networkLoop(std::string host, uint16_t port, std::string nickna
                     bsSend.Write(verLen);
                     bsSend.Write(clientVer, verLen);
 
-                    impl_->rakClient->RPC(&RPC_ClientJoin, &bsSend, HIGH_PRIORITY, RELIABLE, 0, false, UNASSIGNED_NETWORK_ID, nullptr);
+                    impl_->rakClient->RPC(&::RPC_ClientJoin, &bsSend, HIGH_PRIORITY, RELIABLE, 0, false, UNASSIGNED_NETWORK_ID, nullptr);
                     setState(ConnectionState::Connected, "Connected (ID " + std::to_string(myPlayerId) + ")");
                     break;
                 }
