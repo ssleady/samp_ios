@@ -26,7 +26,7 @@ jobs:
 
           SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
           CXX="xcrun --sdk iphoneos clang++"
-          FLAGS="-arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=15.0 -std=c++11 -w -O2 -DRAKSAMP_CLIENT -Ithird_party/RakSAMP-cli/common -Ithird_party/RakSAMP-cli/raknet -Ithird_party/RakSAMP-cli/raknet/SAMP"
+          FLAGS="-arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=15.0 -std=c++11 -w -O2 -DRAKSAMP_CLIENT -DHOST_ENDIAN_IS_LITTLE -DLITTLE_ENDIAN -Ithird_party/RakSAMP-cli/common -Ithird_party/RakSAMP-cli/raknet -Ithird_party/RakSAMP-cli/raknet/SAMP"
 
           for f in third_party/RakSAMP-cli/common/common.cpp third_party/RakSAMP-cli/common/win_compat.cpp; do
             $CXX $FLAGS -c "$f" -o "third_party/obj_common/$(basename "$f" .cpp).o"
