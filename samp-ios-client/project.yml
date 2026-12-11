@@ -25,3 +25,19 @@ targets:
         INFOPLIST_FILE: Resources/Info.plist
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Manual
+        HEADER_SEARCH_PATHS:
+          - "$(inherited)"
+          - "$(SRCROOT)/Vendor/include"
+          - "$(SRCROOT)/Vendor/include/raknet"
+          - "$(SRCROOT)/Vendor/include/raknet/SAMP"
+          - "$(SRCROOT)/Vendor/include/common"
+        OTHER_CFLAGS:
+          - "$(inherited)"
+          - "-DRAKSAMP_CLIENT"
+        OTHER_CPLUSPLUSFLAGS:
+          - "$(inherited)"
+          - "-DRAKSAMP_CLIENT"
+        OTHER_LDFLAGS:
+          - "$(inherited)"
+          - "$(SRCROOT)/Vendor/lib/libraknet_client.a"
+          - "$(SRCROOT)/Vendor/lib/libcommon.a"
