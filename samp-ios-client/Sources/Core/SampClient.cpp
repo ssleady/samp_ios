@@ -262,7 +262,7 @@ void SampClient::networkLoop(std::string host, uint16_t port, std::string nickna
 
     impl_->rakClient->RegisterAsRemoteProcedureCall(&::RPC_ClientMessage, Impl::onRpcClientMessage);
     impl_->rakClient->RegisterAsRemoteProcedureCall(&::RPC_Chat, Impl::onRpcChat);
-    impl_->rakClient->RegisterAsRemoteProcedureCall(&::RPC_ShowDialog, Impl::onRpcShowDialog);
+    impl_->rakClient->RegisterAsRemoteProcedureCall(&::RPC_ScrDialogBox, Impl::onRpcShowDialog);
     impl_->rakClient->RegisterAsRemoteProcedureCall(&::RPC_InitGame, Impl::onRpcInitGame);
     impl_->rakClient->RegisterAsRemoteProcedureCall(&::RPC_ConnectionRejected, Impl::onRpcConnectionRejected);
 
