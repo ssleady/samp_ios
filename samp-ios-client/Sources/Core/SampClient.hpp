@@ -1,11 +1,10 @@
 #pragma once
 
-#include "BitStream.hpp"
 #include "SampProtocol.hpp"
 
 #include <atomic>
 #include <functional>
-#include <mutex>
+#include <memory>
 #include <string>
 #include <thread>
 
@@ -45,24 +44,13 @@ private:
     void setState(ConnectionState newState, const std::string& reason = "");
     void emitLog(const std::string& msg);
 
-    bool sendRaw(const uint8_t* data, size_t len);
-    void sendOpenConnectionRequest();
-    void sendConnectionRequest(const std::string& password);
-    void sendClientJoin(const std::string& nickname);
-    void sendRpc(uint8_t rpcId, const BitStream& params);
+    struct Impl;
+    std::unique_ptr<Impl> impl_;
 
-    void handleIncomingPacket(const uint8_t* data, size_t len);
-    void handleRpc(uint8_t rpcId, BitStream& bs);
-
-    int sock_ = -1;
-    uint16_t serverPort_ = kDefaultPort;
     std::atomic<bool> running_{false};
     std::atomic<ConnectionState> state_{ConnectionState::Disconnected};
     std::thread worker_;
-    std::mutex sendMutex_;
-
     std::string nickname_;
-    std::string password_;
 
     StateCallback onState_;
     LogCallback onLog_;
