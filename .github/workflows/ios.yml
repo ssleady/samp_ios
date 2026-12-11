@@ -15,8 +15,24 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install XcodeGen
-        run: brew install xcodegen
+      - name: Install XcodeGen and CMake
+        run: brew install xcodegen cmake
+
+      - name: Fetch and build RakNet (SA-MP 0.3.7) for iOS arm64
+        run: |
+          rm -rf third_party/RakSAMP-cli Vendor
+          git clone --depth 1 https://github.com/pavetr1337/RakSAMP-cli.git third_party/RakSAMP-cli
+          cmake -S third_party/RakSAMP-cli -B third_party/build-raknet \
+            -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 \
+            -DCMAKE_BUILD_TYPE=Release
+          cmake --build third_party/build-raknet --target raknet_client common -j 4
+          mkdir -p Vendor/lib Vendor/include
+          cp third_party/build-raknet/libraknet_client.a Vendor/lib/
+          cp third_party/build-raknet/libcommon.a Vendor/lib/
+          cp -R third_party/RakSAMP-cli/raknet Vendor/include/
+          cp -R third_party/RakSAMP-cli/common Vendor/include/
 
       - name: Generate Xcode project
         run: xcodegen generate
@@ -28,6 +44,7 @@ jobs:
             -scheme SampIOSClient \
             -configuration Release \
             -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
             -derivedDataPath build \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
