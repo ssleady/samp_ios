@@ -15,22 +15,41 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install XcodeGen and CMake
-        run: brew install xcodegen cmake
+      - name: Install XcodeGen
+        run: brew install xcodegen
 
       - name: Fetch and build RakNet (SA-MP 0.3.7) for iOS arm64
         run: |
-          rm -rf third_party/RakSAMP-cli Vendor
+          rm -rf third_party Vendor
           git clone --depth 1 https://github.com/pavetr1337/RakSAMP-cli.git third_party/RakSAMP-cli
-          cmake -S third_party/RakSAMP-cli -B third_party/build-raknet \
-            -DCMAKE_SYSTEM_NAME=iOS \
-            -DCMAKE_OSX_ARCHITECTURES=arm64 \
-            -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 \
-            -DCMAKE_BUILD_TYPE=Release
-          cmake --build third_party/build-raknet --target raknet_client common -j 4
-          mkdir -p Vendor/lib Vendor/include
-          cp third_party/build-raknet/libraknet_client.a Vendor/lib/
-          cp third_party/build-raknet/libcommon.a Vendor/lib/
+          mkdir -p third_party/obj_raknet third_party/obj_common Vendor/lib Vendor/include
+
+          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          CXX="xcrun --sdk iphoneos clang++"
+          FLAGS="-arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=15.0 -std=c++11 -w -O2 -DRAKSAMP_CLIENT -Ithird_party/RakSAMP-cli/common -Ithird_party/RakSAMP-cli/raknet -Ithird_party/RakSAMP-cli/raknet/SAMP"
+
+          for f in third_party/RakSAMP-cli/common/common.cpp third_party/RakSAMP-cli/common/win_compat.cpp; do
+            $CXX $FLAGS -c "$f" -o "third_party/obj_common/$(basename "$f" .cpp).o"
+          done
+          ar rcs Vendor/lib/libcommon.a third_party/obj_common/*.o
+
+          RAKNET_FILES="
+            _findfirst.cpp AsynchronousFileIO.cpp BitStream.cpp BitStream_NoTemplate.cpp
+            CheckSum.cpp DataBlockEncryptor.cpp DataCompressor.cpp DS_ByteQueue.cpp
+            DS_HuffmanEncodingTree.cpp DS_Table.cpp EncodeClassName.cpp GetTime.cpp
+            InternalPacketPool.cpp LinuxStrings.cpp NetworkIDGenerator.cpp NetworkTypes.cpp
+            PluginInterface.cpp RakClient.cpp RakNetStatistics.cpp RakNetworkFactory.cpp
+            RakPeer.cpp RakServer.cpp RakSleep.cpp Rand.cpp ReliabilityLayer.cpp
+            rijndael.cpp RPCMap.cpp SHA1.cpp SimpleMutex.cpp SocketLayer.cpp
+            StringCompressor.cpp StringTable.cpp SystemAddressList.cpp TableSerializer.cpp
+            TCPInterface.cpp SAMP/SAMPRPC.cpp SAMP/samp_auth.cpp SAMP/samp_netencr.cpp
+          "
+          for f in $RAKNET_FILES; do
+            name=$(echo "$f" | tr '/' '_')
+            $CXX $FLAGS -c "third_party/RakSAMP-cli/raknet/$f" -o "third_party/obj_raknet/${name%.cpp}.o"
+          done
+          ar rcs Vendor/lib/libraknet_client.a third_party/obj_raknet/*.o
+
           cp -R third_party/RakSAMP-cli/raknet Vendor/include/
           cp -R third_party/RakSAMP-cli/common Vendor/include/
 
